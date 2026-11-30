@@ -73,7 +73,7 @@ jobs:
             RELEASE_VERSION="${NBGV_SEMVER2}"
           fi
 
-         # Android versionCode must strictly increase for every Google Play upload, and Play rejects any code
+          # Android versionCode must strictly increase for every Google Play upload, and Play rejects any code
           # at or below one it has already seen for this package (even unreleased bundles).
           # GITHUB_RUN_NUMBER increases on every run of this workflow across all branches, so BASE + run number
           # is monotonic and collision-free, and grows by 1 per build. BASE sits above 126330275, the highest
