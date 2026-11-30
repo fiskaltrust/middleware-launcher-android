@@ -28,6 +28,7 @@ internal class PosSystemAPIProvider {
     private IMiddlewareProvider? _middlewareProvider = null;
     private IHost? _host = null;
     private bool _running = false;
+    private bool? _isSandbox = null;
 
     private const string MessageBusSandboxUri = "gateway-sandbox.fiskaltrust.eu/mqtt";
     private const string MessageBusProductionUri = "gateway.fiskaltrust.eu/mqtt";
@@ -37,6 +38,8 @@ internal class PosSystemAPIProvider {
         _configurationProvider = configurationProvider;
         _stateNotifier = stateNotifier;
     }
+
+    public bool? IsSandbox() => _isSandbox;
 
     public async Task<PosSystemApiCore> Get(Guid cashboxId, string accessToken, Action<string>? progressReporter = null)
     {
@@ -63,12 +66,13 @@ internal class PosSystemAPIProvider {
 
     private async Task Start(Guid cashboxId, string accessToken, Action<string>? progressReporter = null) {
 
-        StartupInfo.CashboxId = cashboxId;
-        StartupInfo.IsSandbox = null;
-        StartupInfo.LogCashboxId();
-
+        
         progressReporter?.Invoke(ActivityStages.STAGE_GETTING_CONFIGURATION);
         var (configuration, configurationJson, isSandbox) = await _configurationProvider.GetCashboxConfigurationAsync(cashboxId, accessToken);
+        _isSandbox = isSandbox;
+        StartupInfo.CashboxId = cashboxId;
+        StartupInfo.IsSandbox = isSandbox;
+        StartupInfo.LogCashboxId();
 
         progressReporter?.Invoke(ActivityStages.STAGE_STARTING_MIDDLEWARE);
         var middlewareTelemetryInitializer = new MiddlewareTelemetryInitializer("fiskaltrust.AndroidLauncher", VersionTracking.CurrentVersion, cashboxId);
@@ -223,6 +227,7 @@ internal class PosSystemAPIProvider {
             _host = null;
             _middlewareProvider = null;
             _posSystemApiCore = null;
+            _isSandbox = null;
             _running = false;
         }
     }
