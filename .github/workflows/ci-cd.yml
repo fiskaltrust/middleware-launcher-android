@@ -73,11 +73,14 @@ jobs:
             RELEASE_VERSION="${NBGV_SEMVER2}"
           fi
 
-          # Android versionCode must strictly increase for every Google Play upload.
-          # Format 1YYDDDXXX (year, day of year, run number). The leading 1 keeps it above the legacy
-          # launcher's YYDDDXXX codes and above 33554432, the code of the first manually published 2.0.0 build.
-          VERSION_CODE="1$(date -u +%y%j)$(printf "%03d" $((GITHUB_RUN_NUMBER % 1000)))"
-
+          # Android versionCode must strictly increase for every Google Play upload, and Play rejects any code
+          # at or below one it has already seen for this package (even unreleased bundles).
+          # GITHUB_RUN_NUMBER increases on every run of this workflow across all branches, so BASE + run number
+          # is monotonic and collision-free, and grows by 1 per build. BASE sits above 126330275, the highest
+          # code already uploaded under the previous date-based scheme (2026.11.2).
+          # NOTE: renaming this workflow file resets GITHUB_RUN_NUMBER - raise VERSION_CODE_BASE if you do.
+          VERSION_CODE_BASE=126331000
+          VERSION_CODE=$((VERSION_CODE_BASE + GITHUB_RUN_NUMBER))
           echo "Release Version: ${RELEASE_VERSION}"
           echo "Version Code: ${VERSION_CODE}"
           echo "release_version=${RELEASE_VERSION}" >> "$GITHUB_OUTPUT"

@@ -6,8 +6,6 @@ namespace fiskaltrust.AndroidLauncher.AndroidService
 
         public const string ServiceClass = "eu.fiskaltrust.androidlauncher.PosSystemAPIService";
 
-        public const string Permission = "eu.fiskaltrust.androidlauncher.permission.POSSYSTEMAPI";
-
         public const int MsgRequest = 1;
 
         public const int MsgReply = 2;

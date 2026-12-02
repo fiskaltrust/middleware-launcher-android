@@ -89,4 +89,13 @@
 
 	</ItemGroup>
 
+	<!-- System.IO.Ports (via the PL PosNet SCU) has no Android native build, so NuGet falls back to the
+	     linux-glibc libSystem.IO.Ports.Native.so. It cannot load on Android, and the x86_64 copy is only
+	     4 KB page-aligned, which makes Google Play reject the bundle (16 KB page size requirement). -->
+	<Target Name="_ExcludeLinuxSerialPortsNative" BeforeTargets="_IncludeNativeSystemLibraries">
+		<ItemGroup>
+			<ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'libSystem.IO.Ports.Native.so'" />
+		</ItemGroup>
+	</Target>
+
 </Project>

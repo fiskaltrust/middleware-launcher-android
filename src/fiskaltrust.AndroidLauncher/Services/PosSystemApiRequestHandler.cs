@@ -95,7 +95,8 @@ namespace fiskaltrust.AndroidLauncher.Services
 
             try
             {
-                var baseUrl = Urls.POSSYSTEM_API_SANDBOX;
+                var isSandbox = _posSystemAPIProvider.IsSandbox();               
+                var baseUrl = isSandbox.HasValue && isSandbox.Value == false ? Urls.POSSYSTEM_API_PRODUCTION : Urls.POSSYSTEM_API_SANDBOX;
                 var path = request.GetPath();
                 if (!path.StartsWith("/v2", StringComparison.OrdinalIgnoreCase))
                 {
