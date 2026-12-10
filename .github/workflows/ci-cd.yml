@@ -117,6 +117,56 @@ jobs:
             -p:AndroidSigningKeyAlias="fiskaltrust-build" \
             -p:AndroidKeyStore=true
 
+      - name: Generate SBOM
+        shell: pwsh
+        run: |
+          $project = "fiskaltrust.AndroidLauncher"
+          $version = "${{ steps.version.outputs.release_version }}"
+          $projectDir = "${{ env.BASE_FOLDER }}"
+          $publish = "$projectDir/bin/${{ env.BUILD_CONFIGURATION }}/${{ env.MAUI_SDK }}/publish"
+
+          dotnet tool update --global CycloneDX --version 6.3.2
+          $cliPath = Join-Path $env:RUNNER_TEMP "cyclonedx-win-x64.exe"
+          Invoke-WebRequest "https://github.com/CycloneDX/cyclonedx-cli/releases/download/v0.33.1/cyclonedx-win-x64.exe" -OutFile $cliPath
+          if ((Get-FileHash $cliPath -Algorithm SHA256).Hash -ne "9B360974C41A5D612EB026FB5E3BB1FA28E08865F7A4F915665B8BC94BD3BC31") { throw "Unexpected cyclonedx-cli checksum" }
+
+          New-Item -ItemType Directory -Force ./sbom | Out-Null
+          dotnet CycloneDX "$projectDir/$project.csproj" --framework ${{ env.MAUI_SDK }} --exclude-dev `
+            --set-name $project --set-version $version --set-type Application `
+            --output-format Json --spec-version 1.6 `
+            --output ./sbom-packages --filename "$project.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $bom = Get-Content "./sbom-packages/$project.json" -Raw | ConvertFrom-Json
+
+          $assets = Get-Content "$projectDir/obj/project.assets.json" -Raw | ConvertFrom-Json
+          $runtimes = @($assets.project.frameworks.'${{ env.MAUI_SDK }}'.downloadDependencies | Where-Object { $_.name -match '\.Runtime\.' -and $_.name -match 'android-' } | ForEach-Object {
+            $packVersion = ($_.version -replace '[\[\]\(\) ]', '' -split ',')[0]
+            [ordered]@{ type = 'framework'; 'bom-ref' = "pkg:nuget/$($_.name)@$packVersion"; name = $_.name; version = $packVersion; purl = "pkg:nuget/$($_.name)@$packVersion" }
+          })
+          if ($runtimes.Count -eq 0) { throw "No Android runtime pack found in project.assets.json" }
+
+          $files = @(Get-ChildItem $publish -File | Where-Object { $_.Name -like '*-Signed.apk' -or $_.Name -like '*-Signed.aab' } | ForEach-Object {
+            [ordered]@{ type = 'file'; name = $_.Name; hashes = @(
+              [ordered]@{ alg = 'SHA-256'; content = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
+              [ordered]@{ alg = 'SHA-512'; content = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA512).Hash.ToLowerInvariant() } ) }
+          })
+          if ($files.Count -ne 2) { throw "Expected a signed APK and AAB in $publish, found $($files.Count)" }
+
+          $bom.components = @($bom.components) + $runtimes + $files
+          $root = $bom.dependencies | Where-Object { $_.ref -eq $bom.metadata.component.'bom-ref' }
+          $root.dependsOn = @($root.dependsOn) + @($runtimes | ForEach-Object { $_.'bom-ref' })
+          $sbom = "./sbom/$project.$version.cdx.json"
+          $bom | ConvertTo-Json -Depth 32 | Set-Content $sbom -Encoding utf8NoBOM
+          & $cliPath validate --input-file $sbom --input-format json --input-version v1_6 --fail-on-errors
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-android
+          path: ./sbom/*.cdx.json
+          if-no-files-found: error
+
       - uses: actions/upload-artifact@v4
         with:
           name: artifacts-android
