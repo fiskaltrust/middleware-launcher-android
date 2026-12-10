@@ -139,11 +139,19 @@ jobs:
           $bom = Get-Content "./sbom-packages/$project.json" -Raw | ConvertFrom-Json
 
           $assets = Get-Content "$projectDir/obj/project.assets.json" -Raw | ConvertFrom-Json
-          $runtimes = @($assets.project.frameworks.'${{ env.MAUI_SDK }}'.downloadDependencies | Where-Object { $_.name -match '\.Runtime\.' -and $_.name -match 'android-' } | ForEach-Object {
-            $packVersion = ($_.version -replace '[\[\]\(\) ]', '' -split ',')[0]
-            [ordered]@{ type = 'framework'; 'bom-ref' = "pkg:nuget/$($_.name)@$packVersion"; name = $_.name; version = $packVersion; purl = "pkg:nuget/$($_.name)@$packVersion" }
+          $packs = foreach ($rid in $assets.project.runtimes.PSObject.Properties.Name) {
+            $out = dotnet msbuild "$projectDir/$project.csproj" -t:ResolveFrameworkReferences -getItem:ResolvedFrameworkReference `
+              -p:Configuration=${{ env.BUILD_CONFIGURATION }} -p:TargetFramework=${{ env.MAUI_SDK }} -p:RuntimeIdentifier=$rid -nologo
+            if ($LASTEXITCODE -ne 0) { $out; exit $LASTEXITCODE }
+            $json = $out -join "`n"
+            ($json.Substring($json.IndexOf('{')) | ConvertFrom-Json).Items.ResolvedFrameworkReference |
+              Where-Object { $_.RuntimePackName } | ForEach-Object { "$($_.RuntimePackName)@$($_.RuntimePackVersion)" }
+          }
+          $runtimes = @($packs | Sort-Object -Unique | ForEach-Object {
+            $name, $packVersion = $_ -split '@'
+            [ordered]@{ type = 'framework'; 'bom-ref' = "pkg:nuget/$name@$packVersion"; name = $name; version = $packVersion; purl = "pkg:nuget/$name@$packVersion" }
           })
-          if ($runtimes.Count -eq 0) { throw "No Android runtime pack found in project.assets.json" }
+          if ($runtimes.Count -eq 0) { throw "No runtime pack resolved for $project" }
 
           $files = @(Get-ChildItem $publish -File | Where-Object { $_.Name -like '*-Signed.apk' -or $_.Name -like '*-Signed.aab' } | ForEach-Object {
             [ordered]@{ type = 'file'; name = $_.Name; hashes = @(
