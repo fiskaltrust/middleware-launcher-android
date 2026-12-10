@@ -17,6 +17,8 @@
 		<ApplicationId>eu.fiskaltrust.androidlauncher</ApplicationId>
 
 		<!-- Versions -->
+		<!-- NBGV would otherwise derive the Android versionCode from the date-based version (2026.11.x), which overflows int32. CI passes ApplicationVersion explicitly. -->
+		<NBGV_SetMauiVersionProperties>false</NBGV_SetMauiVersionProperties>
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
@@ -87,6 +89,18 @@
 		<PackageReference Include="System.Linq.Async" Version="6.0.1" ExcludeAssets="compile" />
 		<PackageReference Include="Nerdbank.GitVersioning" Version="3.10.91" PrivateAssets="all" Condition="!Exists('packages.config')" />
 
+	</ItemGroup>
+
+	<!-- The Swissbit native WORM library. The legacy Xamarin launcher got it through the SwissbitAndroid project, which
+	     the MAUI app cannot reference; without it the APK has no libWormAPI.so and the Swissbit SCU cannot start. -->
+	<PropertyGroup>
+		<SwissbitWormLibDir>$(MSBuildThisFileDirectory)../../middleware/scu-de/src/fiskaltrust.Middleware.SCU.DE.SwissbitAndroid/lib/</SwissbitWormLibDir>
+	</PropertyGroup>
+	<ItemGroup>
+		<AndroidNativeLibrary Include="$(SwissbitWormLibDir)arm64-v8a/libWormAPI.so" Abi="arm64-v8a" />
+		<AndroidNativeLibrary Include="$(SwissbitWormLibDir)armeabi-v7a/libWormAPI.so" Abi="armeabi-v7a" />
+		<AndroidNativeLibrary Include="$(SwissbitWormLibDir)x86/libWormAPI.so" Abi="x86" />
+		<AndroidNativeLibrary Include="$(SwissbitWormLibDir)x86_64/libWormAPI.so" Abi="x86_64" />
 	</ItemGroup>
 
 	<!-- System.IO.Ports (via the PL PosNet SCU) has no Android native build, so NuGet falls back to the
