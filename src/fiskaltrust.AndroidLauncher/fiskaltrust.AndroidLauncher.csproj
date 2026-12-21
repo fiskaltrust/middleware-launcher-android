@@ -41,13 +41,13 @@
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 		<AndroidResource Include="Platforms\Android\Resources\**" TargetPath="%(RecursiveDir)%(Filename)%(Extension)" />
 		<MauiAsset Include="../../middleware/queue/src/fiskaltrust.Middleware.Storage.SQLite/Migrations/**" LogicalName="Migrations/%(Filename)%(Extension)" />
-		<MauiAsset Include="../../possystem-api/src/fiskaltrust.Api.PosSystem.Local/POSMigrations/**" LogicalName="POSMigrations/%(Filename)%(Extension)" />
+		<MauiAsset Include="../../middleware/possystem-api/src/fiskaltrust.Api.PosSystem.Local/POSMigrations/**" LogicalName="POSMigrations/%(Filename)%(Extension)" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="fiskaltrust.Exports.DSFinVK" Version="1.6.15" />
 		<PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.11" />
-		<ProjectReference Include="../../possystem-api/src/fiskaltrust.Api.PosSystem.Core/fiskaltrust.Api.PosSystem.Core.csproj" />
+		<ProjectReference Include="../../middleware/possystem-api/src/fiskaltrust.Api.PosSystem.Core/fiskaltrust.Api.PosSystem.Core.csproj" />
 		<ProjectReference Include="../../middleware/queue/src/fiskaltrust.Middleware.Queue.SQLite/fiskaltrust.Middleware.Queue.SQLite.csproj" />
 		<ProjectReference Include="../../middleware/queue/src/fiskaltrust.Middleware.Storage.SQLite/fiskaltrust.Middleware.Storage.SQLite.csproj" />
 		<ProjectReference Include="../../middleware/queue/src/fiskaltrust.Middleware.Localization.QueuePL/fiskaltrust.Middleware.Localization.QueuePL.csproj" />
@@ -65,7 +65,7 @@
 		<ProjectReference Include="../../middleware/scu-de/src/fiskaltrust.Middleware.SCU.DE.FiskalyCertified/fiskaltrust.Middleware.SCU.DE.FiskalyCertified.csproj" />
 		<ProjectReference Include="../../middleware/scu-de/src/fiskaltrust.Middleware.SCU.DE.Swissbit/fiskaltrust.Middleware.SCU.DE.Swissbit.csproj" />
 		<ProjectReference Include="../../middleware/scu-de/src/fiskaltrust.Middleware.SCU.DE.SwissbitCloudV2/fiskaltrust.Middleware.SCU.DE.SwissbitCloudV2.csproj" />
-		<ProjectReference Include="..\..\possystem-api\src\fiskaltrust.Api.PosSystem.Local\fiskaltrust.Api.PosSystem.Local.csproj" />
+		<ProjectReference Include="..\..\middleware\possystem-api\src\fiskaltrust.Api.PosSystem.Local\fiskaltrust.Api.PosSystem.Local.csproj" />
 		<ProjectReference Include="..\..\middleware\queue\src\fiskaltrust.Middleware.Localization.v2\fiskaltrust.Middleware.Localization.v2.csproj" />
 		<PackageReference Include="Serilog.Extensions.Logging" Version="3.0.1" />
 		<PackageReference Include="Serilog.Sinks.ApplicationInsights" Version="3.1.0" />
