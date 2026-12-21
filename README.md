@@ -48,6 +48,10 @@ In recent Android versions, applications are restricted from accessing the root 
 Swissbit supports additional .DAT files, and they are automatically created by putting a ".swissbitworm" file into any folder of the TSE. 
 The creation of .DAT files is exclusively handled by the TSE during the startup process. To ensure the proper generation of these files, the TSE needs to be remounted or the device must be restarted. Failure to do so may result in a remount error, preventing the successful creation of .DAT files.
 
+#### USB TSE
+
+The launcher can only use a Swissbit TSE if Android exposes it to apps as `/storage/<volume-uuid>`. On some devices, the vendor storage configuration mounts USB drives only at `/mnt/media_rw/<volume-uuid>`, which apps cannot access, so the TSE is not found even though it is plugged in. For testing, `adb shell sm set-force-adoptable on` makes the volume visible to apps; the proper fix is for the device vendor to mark the USB disk as adoptable in its fstab/vold configuration.
+
 ## Smoke Tests
 
 End-to-end tests covering the PosSystemAPI (echo + sign receipt) through both integration surfaces: the Activity (intent-based) and the bound Service (Messenger-based). The whole test suite lives in a small standalone app, [`fiskaltrust.AndroidLauncher.SmokeTests`](test/fiskaltrust.AndroidLauncher.SmokeTests), which acts as a real third-party POS client - it binds to the Service / starts the Activity from its own process. The suite is run on the device via `adb shell am instrument`; no host-side test runner is involved.
