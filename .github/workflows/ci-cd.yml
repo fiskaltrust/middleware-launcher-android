@@ -160,7 +160,7 @@ jobs:
             ${{ steps.artifacts.outputs.apk }}
             ${{ steps.artifacts.outputs.aab }}
 
-      - name: Upload artifacts to Azure Storage
+      - name: Upload preview artifacts to Azure Storage
         if: "github.ref_name == 'main'"
         shell: bash
         run: |
@@ -168,6 +168,15 @@ jobs:
           az storage blob upload --account-name ${{vars.storageaccountname}} --account-key ${{secrets.storageaccountkey}} --container-name downloads --file ${{ steps.artifacts.outputs.aab }} --name android/fiskaltrust-middleware-launcher-android/preview/${{env.RELEASE_VERSION}}/eu.fiskaltrust.androidlauncher-Signed-${{env.RELEASE_VERSION}}.aab
           az storage blob upload --account-name ${{vars.storageaccountname}} --account-key ${{secrets.storageaccountkey}} --container-name downloads --file ${{ steps.artifacts.outputs.apk }} --name android/fiskaltrust-middleware-launcher-android/preview/eu.fiskaltrust.androidlauncher-Signed.apk --overwrite
           az storage blob upload --account-name ${{vars.storageaccountname}} --account-key ${{secrets.storageaccountkey}} --container-name downloads --file ${{ steps.artifacts.outputs.aab }} --name android/fiskaltrust-middleware-launcher-android/preview/eu.fiskaltrust.androidlauncher-Signed.aab --overwrite
+
+      - name: Upload stable artifacts to Azure Storage
+        if: startsWith(github.ref, 'refs/tags/') && env.NBGV_IS_PRERELEASE != 'true'
+        shell: bash
+        run: |
+          az storage blob upload --account-name ${{vars.storageaccountname}} --account-key ${{secrets.storageaccountkey}} --container-name downloads --file ${{ steps.artifacts.outputs.apk }} --name android/fiskaltrust-middleware-launcher-android/stable/${{env.RELEASE_VERSION}}/eu.fiskaltrust.androidlauncher-Signed-${{env.RELEASE_VERSION}}.apk
+          az storage blob upload --account-name ${{vars.storageaccountname}} --account-key ${{secrets.storageaccountkey}} --container-name downloads --file ${{ steps.artifacts.outputs.aab }} --name android/fiskaltrust-middleware-launcher-android/stable/${{env.RELEASE_VERSION}}/eu.fiskaltrust.androidlauncher-Signed-${{env.RELEASE_VERSION}}.aab
+          az storage blob upload --account-name ${{vars.storageaccountname}} --account-key ${{secrets.storageaccountkey}} --container-name downloads --file ${{ steps.artifacts.outputs.apk }} --name android/fiskaltrust-middleware-launcher-android/stable/eu.fiskaltrust.androidlauncher-Signed.apk --overwrite
+          az storage blob upload --account-name ${{vars.storageaccountname}} --account-key ${{secrets.storageaccountkey}} --container-name downloads --file ${{ steps.artifacts.outputs.aab }} --name android/fiskaltrust-middleware-launcher-android/stable/eu.fiskaltrust.androidlauncher-Signed.aab --overwrite
 
       - name: Select Google Play track
         id: play

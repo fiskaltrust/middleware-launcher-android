@@ -17,6 +17,8 @@
 		<ApplicationId>eu.fiskaltrust.androidlauncher</ApplicationId>
 
 		<!-- Versions -->
+		<!-- NBGV would otherwise derive the Android versionCode from the date-based version (2026.11.x), which overflows int32. CI passes ApplicationVersion explicitly. -->
+		<NBGV_SetMauiVersionProperties>false</NBGV_SetMauiVersionProperties>
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
@@ -39,13 +41,13 @@
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 		<AndroidResource Include="Platforms\Android\Resources\**" TargetPath="%(RecursiveDir)%(Filename)%(Extension)" />
 		<MauiAsset Include="../../middleware/queue/src/fiskaltrust.Middleware.Storage.SQLite/Migrations/**" LogicalName="Migrations/%(Filename)%(Extension)" />
-		<MauiAsset Include="../../possystem-api/src/fiskaltrust.Api.PosSystem.Local/POSMigrations/**" LogicalName="POSMigrations/%(Filename)%(Extension)" />
+		<MauiAsset Include="../../middleware/possystem-api/src/fiskaltrust.Api.PosSystem.Local/POSMigrations/**" LogicalName="POSMigrations/%(Filename)%(Extension)" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="fiskaltrust.Exports.DSFinVK" Version="1.6.15" />
 		<PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.11" />
-		<ProjectReference Include="../../possystem-api/src/fiskaltrust.Api.PosSystem.Core/fiskaltrust.Api.PosSystem.Core.csproj" />
+		<ProjectReference Include="../../middleware/possystem-api/src/fiskaltrust.Api.PosSystem.Core/fiskaltrust.Api.PosSystem.Core.csproj" />
 		<ProjectReference Include="../../middleware/queue/src/fiskaltrust.Middleware.Queue.SQLite/fiskaltrust.Middleware.Queue.SQLite.csproj" />
 		<ProjectReference Include="../../middleware/queue/src/fiskaltrust.Middleware.Storage.SQLite/fiskaltrust.Middleware.Storage.SQLite.csproj" />
 		<ProjectReference Include="../../middleware/queue/src/fiskaltrust.Middleware.Localization.QueuePL/fiskaltrust.Middleware.Localization.QueuePL.csproj" />
@@ -63,7 +65,7 @@
 		<ProjectReference Include="../../middleware/scu-de/src/fiskaltrust.Middleware.SCU.DE.FiskalyCertified/fiskaltrust.Middleware.SCU.DE.FiskalyCertified.csproj" />
 		<ProjectReference Include="../../middleware/scu-de/src/fiskaltrust.Middleware.SCU.DE.Swissbit/fiskaltrust.Middleware.SCU.DE.Swissbit.csproj" />
 		<ProjectReference Include="../../middleware/scu-de/src/fiskaltrust.Middleware.SCU.DE.SwissbitCloudV2/fiskaltrust.Middleware.SCU.DE.SwissbitCloudV2.csproj" />
-		<ProjectReference Include="..\..\possystem-api\src\fiskaltrust.Api.PosSystem.Local\fiskaltrust.Api.PosSystem.Local.csproj" />
+		<ProjectReference Include="..\..\middleware\possystem-api\src\fiskaltrust.Api.PosSystem.Local\fiskaltrust.Api.PosSystem.Local.csproj" />
 		<ProjectReference Include="..\..\middleware\queue\src\fiskaltrust.Middleware.Localization.v2\fiskaltrust.Middleware.Localization.v2.csproj" />
 		<PackageReference Include="Serilog.Extensions.Logging" Version="3.0.1" />
 		<PackageReference Include="Serilog.Sinks.ApplicationInsights" Version="3.1.0" />
@@ -87,6 +89,18 @@
 		<PackageReference Include="System.Linq.Async" Version="6.0.1" ExcludeAssets="compile" />
 		<PackageReference Include="Nerdbank.GitVersioning" Version="3.10.91" PrivateAssets="all" Condition="!Exists('packages.config')" />
 
+	</ItemGroup>
+
+	<!-- The Swissbit native WORM library. The legacy Xamarin launcher got it through the SwissbitAndroid project, which
+	     the MAUI app cannot reference; without it the APK has no libWormAPI.so and the Swissbit SCU cannot start. -->
+	<PropertyGroup>
+		<SwissbitWormLibDir>$(MSBuildThisFileDirectory)../../middleware/scu-de/src/fiskaltrust.Middleware.SCU.DE.SwissbitAndroid/lib/</SwissbitWormLibDir>
+	</PropertyGroup>
+	<ItemGroup>
+		<AndroidNativeLibrary Include="$(SwissbitWormLibDir)arm64-v8a/libWormAPI.so" Abi="arm64-v8a" />
+		<AndroidNativeLibrary Include="$(SwissbitWormLibDir)armeabi-v7a/libWormAPI.so" Abi="armeabi-v7a" />
+		<AndroidNativeLibrary Include="$(SwissbitWormLibDir)x86/libWormAPI.so" Abi="x86" />
+		<AndroidNativeLibrary Include="$(SwissbitWormLibDir)x86_64/libWormAPI.so" Abi="x86_64" />
 	</ItemGroup>
 
 	<!-- System.IO.Ports (via the PL PosNet SCU) has no Android native build, so NuGet falls back to the
