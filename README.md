@@ -4,7 +4,7 @@ The **fiskaltrust Android Launcher** is an application that hosts the packages o
 For samples on how to **implement and roll-out** this App, please refer to our [documentation platform](https://docs.fiskaltrust.cloud) the [Android demo repository](https://github.com/fiskaltrust/middleware-demo-android).
 
 ## Overview
-The Launcher for Android is - similar to our [Desktop Launcher](https://github.com/fiskaltrust/middleware-launcher) for Windows, Linux and macOS - responsible for hosting our dynamic Middleware packages on mobile devices running the Android operating system (version 7+). 
+The Launcher for Android is - similar to our [Desktop Launcher](https://github.com/fiskaltrust/middleware-launcher) for Windows, Linux and macOS - responsible for hosting our dynamic Middleware packages on mobile devices running the Android operating system ([version 7.0+](#supported-android-versions)). 
 
 It exposes the same public, international [IPOS](https://github.com/fiskaltrust/middleware-interface-dotnet) interface as the Desktop Launcher via the **PosSystemAPI**, which POS System Apps call directly through Android IPC (Intents or Messenger) - no network configuration is required.
 
@@ -30,6 +30,38 @@ The Android Launcher supports multiple ways to communicate with the Middleware:
 
 All details about our IPOS interface and how to use it for different business cases can be found in our [documentation](https://docs.fiskaltrust.eu/docs/poscreators/possystem-api/android-intent).
 
+## Supported Android versions
+
+The Android Launcher supports Android 7.0 (API level 24) and newer and targets Android 16 (API level 36).
+
+### Tested versions
+
+| Android version | API level | Device |
+|---|---|---|
+| 7.0 | 24 | Emulator (x86_64) |
+| 16 | 36 | Emulator (x86_64) |
+
+The [smoke tests](#smoke-tests) passed on both versions in December 2026 using launcher version `v2026.11.7`. They cover echo and sign requests via Intents and Messenger.
+
+### Notifications on Android 13 and newer
+
+Starting with Android 13 (API level 33), the launcher requests notification permission on first launch.
+
+The Middleware runs without this permission, but its status notification is not displayed. If permission is granted while the Middleware is running, the notification will appear after the Middleware is restarted.
+
+We recommend granting the permission before starting the Middleware.
+
+### Swissbit hardware TSE
+
+There are no known Android version-specific limitations for the Swissbit hardware TSE up to Android 16. However, access to the TSE depends on the device and the connection type:
+
+| Connection | Status |
+|---|---|
+| microSD | Works on devices with a microSD slot that is available to apps. Verified on a PAX A960 (Android 12) with the legacy launcher (`v1.3.x`). |
+| USB | Not supported on most devices due to Android's restrictions on USB storage access. See [USB TSE](#usb-tse). |
+
+We recommend using the microSD version of the Swissbit TSE.
+
 ## Features and Limitations
 The current project offers very similar functionality to the Middleware's Desktop Launcher. It works with different SCUs, pulls the configuration from our Cloud services, and also recurrently uploads the processed receipts to fiskaltrust's revision-safe storage.
 
@@ -51,6 +83,8 @@ The creation of .DAT files is exclusively handled by the TSE during the startup 
 #### USB TSE
 
 The launcher can only use a Swissbit TSE if Android exposes it to apps as `/storage/<volume-uuid>`. On some devices, the vendor storage configuration mounts USB drives only at `/mnt/media_rw/<volume-uuid>`, which apps cannot access, so the TSE is not found even though it is plugged in. For testing, `adb shell sm set-force-adoptable on` makes the volume visible to apps; the proper fix is for the device vendor to mark the USB disk as adoptable in its fstab/vold configuration.
+
+For supported Android versions and connection types, see [Swissbit hardware TSE](#swissbit-hardware-tse).
 
 ## Smoke Tests
 
